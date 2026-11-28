@@ -40,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
                 return false;
             } 
             @Override public void onPageFinished(WebView view, String url) {
-                view.evaluateJavascript("document.body.style.backgroundColor = \x27transparent\x27;", null);
+                view.evaluateJavascript("document.body.style.backgroundColor = 'transparent';", null);
             }
         });
         
