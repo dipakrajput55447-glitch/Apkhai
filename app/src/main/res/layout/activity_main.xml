@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    <VideoView android:id="@+id/bgVideo" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_centerInParent="true" />
+    <WebView android:id="@+id/webView" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent"/>
+    <TextView android:id="@+id/expiryPill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentTop="true" android:layout_alignParentEnd="true" android:layout_marginTop="10dp" android:layout_marginEnd="10dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="10sp" android:textStyle="bold" android:elevation="6dp"/>
+    <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/fabContact" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentBottom="true" android:layout_alignParentEnd="true" android:layout_margin="18dp" android:src="@drawable/ic_contact" app:backgroundTint="@color/green" app:tint="@color/bg"/>
+</RelativeLayout>

@@ -1,0 +1,2 @@
+rootProject.name = "RajputInfo"
+include ":app"
