@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAJPUT INFO - LOGIN</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--green:#00ff59;--bg:#030603;--panel:rgba(5,15,8,.88);--line:rgba(0,255,89,.27)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);color:#e8f1e9;font-family:'Share Tech Mono',monospace;display:grid;place-items:center;padding:20px}
+canvas#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.17}
+.login-box{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 0 30px rgba(0,255,89,.1)}
+.logo{text-align:center;margin-bottom:20px}
+.logo i{font-size:40px;color:var(--green);margin-bottom:10px;text-shadow:0 0 10px var(--green)}
+.logo h1{font-family:Orbitron;font-size:22px;letter-spacing:2px}
+.logo span{color:var(--green)}
+.input-group{margin-bottom:15px;position:relative}
+.input-group i{position:absolute;left:12px;top:14px;color:var(--green)}
+input{width:100%;background:#020502;border:1px solid #21432b;border-radius:8px;padding:14px 14px 14px 35px;color:#fff;font-family:'Share Tech Mono';outline:none;transition:0.2s}
+input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(0,255,89,.2)}
+button{width:100%;padding:14px;background:linear-gradient(100deg,#00bd42,#00ff59);color:#001707;font:700 14px Orbitron;border:0;border-radius:8px;cursor:pointer;letter-spacing:1px;margin-top:10px}
+button:disabled{opacity:0.5;cursor:not-allowed}
+.error{color:#ff4444;font-size:12px;text-align:center;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<div class="login-box">
+    <div class="logo">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h1>RAJPUT <span>INFO</span></h1>
+        <p style="font-size:11px;color:#8a9a8e;margin-top:5px;">SECURE ACCESS TERMINAL</p>
+    </div>
+    
+    <div class="input-group">
+        <i class="fa-solid fa-user"></i>
+        <input type="text" id="user" placeholder="Username">
+    </div>
+    <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" id="pass" placeholder="Password">
+    </div>
+    
+    <button id="loginBtn" onclick="login()">INITIALIZE CONNECTION</button>
+    <div id="errorMsg" class="error"></div>
+</div>
+
+<script>
+const API_BASE = 'https://broken-union-3b29.dipakrajput55447.workers.dev';
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+// Basic Matrix effect (shortened for brevity)
+let chars = '01'.split(''), drops = Array(Math.floor(canvas.width/10)).fill(1);
+setInterval(()=>{ctx.fillStyle='rgba(3,6,3,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#00ff59';ctx.font='14px monospace';for(let i=0;i<drops.length;i++){ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*10,drops[i]*10);if(drops[i]*10>canvas.height&&Math.random()>0.975)drops[i]=0;drops[i]++;}},50);
+
+async function login() {
+    const user = document.getElementById('user').value.trim();
+    const pass = document.getElementById('pass').value.trim();
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('errorMsg');
+
+    if(!user || !pass) { showError("Credentials required."); return; }
+
+    btn.disabled = true; btn.textContent = "AUTHENTICATING..."; err.style.display = 'none';
+
+    // Generate or get a unique Device ID
+    let deviceId = localStorage.getItem('rj_device');
+    if(!deviceId) {
+        deviceId = 'dev_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('rj_device', deviceId);
+    }
+
+    try {
+        const res = await fetch(API_BASE + '/api/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username: user, password: pass, deviceId })
+        });
+        const data = await res.json();
+
+        if(data.ok && data.token) {
+            localStorage.setItem('rj_token', data.token);
+            window.location.href = 'index.html'; // Redirect to main app
+        } else {
+            showError(data.error || "Invalid credentials");
+        }
+    } catch (e) {
+        showError("Network error. Server unreachable.");
+    } finally {
+        btn.disabled = false; btn.textContent = "INITIALIZE CONNECTION";
+    }
+}
+
+function showError(msg) {
+    const err = document.getElementById('errorMsg');
+    err.textContent = msg;
+    err.style.display = 'block';
+}
+</script>
+</body>
+</html>
