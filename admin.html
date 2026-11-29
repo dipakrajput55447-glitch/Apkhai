@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAJPUT ADMIN</title>
+<style>
+body{background:#030603;color:#e8f1e9;font-family:monospace;padding:16px;max-width:600px;margin:auto;font-size:13px}
+h2{color:#00ff59} input{width:100%;padding:10px;margin:4px 0;background:#07120a;border:1px solid #21432b;color:#fff;border-radius:6px;box-sizing:border-box;}
+button{padding:10px;background:#00ff59;color:#001707;font-weight:bold;border:0;border-radius:6px;cursor:pointer;margin:4px 0;width:100%;}
+pre{background:#07120a;padding:10px;border-radius:6px;overflow-x:auto;border:1px solid #173522;color:#00ff59;white-space:pre-wrap;font-size:12px;}
+</style></head><body>
+<h2>ADMIN PANEL</h2>
+<input id="key" type="password" placeholder="Admin Key (e.g. rajput123)">
+<h3>Create User</h3>
+<input id="u" placeholder="Username (blank = auto)">
+<input id="p" placeholder="Password (blank = auto)">
+<input id="nc" type="number" placeholder="Normal Search Credits" value="10">
+<input id="pc" type="number" placeholder="Premium Search Credits" value="1">
+<button onclick="create()">GENERATE USER</button>
+<pre id="out">Output will appear here...</pre>
+<script>
+const API_BASE = 'https://broken-union-3b29.dipakrajput55447.workers.dev';
+
+function create() { 
+  document.getElementById('out').textContent = "Processing...";
+  fetch(API_BASE + '/api/admin/create-user', { 
+    method: 'POST', 
+    headers: {
+        'Content-Type':'application/json', 
+        'X-Admin-Key': document.getElementById('key').value
+    }, 
+    body: JSON.stringify({
+      username: document.getElementById('u').value, 
+      password: document.getElementById('p').value, 
+      normalCredits: document.getElementById('nc').value, 
+      premiumCredits: document.getElementById('pc').value
+    }) 
+  })
+  .then(r => r.json())
+  .then(res => {
+    if(res.error) {
+      document.getElementById('out').textContent = "ERROR: " + res.error;
+    } else {
+      document.getElementById('out').textContent = "SUCCESS!\n\nID: " + res.username + "\nPASS: " + res.password + "\nNormal Credits: " + res.nCredits + "\nPremium Credits: " + res.pCredits;
+    }
+  })
+  .catch(err => {
+    document.getElementById('out').textContent = "Network Error: " + err.message;
+  });
+}
+</script></body></html>

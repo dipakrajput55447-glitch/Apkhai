@@ -52,7 +52,6 @@ const API_BASE = 'https://broken-union-3b29.dipakrajput55447.workers.dev';
 const canvas = document.getElementById('matrix');
 const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-// Basic Matrix effect (shortened for brevity)
 let chars = '01'.split(''), drops = Array(Math.floor(canvas.width/10)).fill(1);
 setInterval(()=>{ctx.fillStyle='rgba(3,6,3,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#00ff59';ctx.font='14px monospace';for(let i=0;i<drops.length;i++){ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*10,drops[i]*10);if(drops[i]*10>canvas.height&&Math.random()>0.975)drops[i]=0;drops[i]++;}},50);
 
@@ -66,7 +65,6 @@ async function login() {
 
     btn.disabled = true; btn.textContent = "AUTHENTICATING..."; err.style.display = 'none';
 
-    // Generate or get a unique Device ID
     let deviceId = localStorage.getItem('rj_device');
     if(!deviceId) {
         deviceId = 'dev_' + Math.random().toString(36).substr(2, 9);
@@ -83,7 +81,7 @@ async function login() {
 
         if(data.ok && data.token) {
             localStorage.setItem('rj_token', data.token);
-            window.location.href = 'index.html'; // Redirect to main app
+            window.location.href = 'index.html';
         } else {
             showError(data.error || "Invalid credentials");
         }

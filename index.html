@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020702">
+<title>RAJPUT INFO 3.0</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--green:#00ff59;--bg:#030603;--panel:rgba(5,15,8,.88);--line:rgba(0,255,89,.27);--muted:#8a9a8e}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:transparent;color:#e8f1e9;font-family:'Share Tech Mono',monospace;overflow-x:hidden}
+canvas#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.17}
+.wrap{width:min(100%,520px);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(40px + env(safe-area-inset-bottom));position:relative}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 3px 22px;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-icon{width:48px;height:48px;flex-shrink:0;border:1px solid var(--line);display:grid;place-items:center;color:var(--green);box-shadow:0 0 22px #00ff5920;clip-path:polygon(15% 0,100% 0,100% 85%,85% 100%,0 100%,0 15%)}
+.brand h1{font-family:Orbitron,sans-serif;font-size:20px;letter-spacing:1px;font-weight:900;white-space:nowrap}
+.brand h1 span{color:var(--green)}
+.version{border:1px solid var(--green);padding:5px 8px;color:var(--green);font-size:10px}
+.credits-box{text-align:center;font-size:11px;margin-bottom:15px;color:#00ff59;background:#07120a;padding:8px;border:1px solid #21432b;border-radius:8px;}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px}
+.tab{background:#07100a;color:#819487;border:1px solid #173522;border-radius:8px;padding:10px 2px;font:10px 'Share Tech Mono';cursor:pointer;text-align:center}
+.tab.active{border-color:var(--green);color:var(--green);background:#06200d}
+.input-wrap{display:flex;align-items:center;gap:10px;background:#020502;border:1px solid #21432b;border-radius:10px;padding:0 12px;margin-bottom:10px;}
+input{width:100%;background:transparent;border:0;outline:0;color:#fff;padding:15px 0;font:13px 'Share Tech Mono'}
+.search-btn{width:100%;border:0;border-radius:9px;padding:14px;background:linear-gradient(100deg,#00bd42,#00ff59);color:#001707;font:700 13px Orbitron;letter-spacing:1px;cursor:pointer}
+.results{display:none;border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:14px;background:var(--panel);max-height:500px;overflow-y:auto}
+.results.show{display:block}
+.data-group{margin-bottom:12px;background:#07100a;border:1px solid #173522;border-radius:8px;padding:10px}
+.data-group h4{color:var(--green);font-size:11px;font-family:Orbitron;margin-bottom:8px;border-bottom:1px dashed #173522;padding-bottom:5px}
+.data-row{margin-bottom:6px;background:#020502;padding:8px;border-left:2px solid var(--green);border-radius:4px}
+.data-lbl{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
+.data-val{font-size:12px;color:#fff;word-break:break-all}
+.error-text{color:#ff4444;font-size:12px;text-align:center;padding:8px 0;}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<div class="wrap">
+<header>
+<div class="brand">
+<div class="brand-icon"><i class="fa-solid fa-user-secret"></i></div>
+<div><h1>RAJPUT <span>INFO</span></h1></div>
+</div><div class="version">V 3.0</div>
+</header>
+
+<div class="credits-box" id="creditsBox">Loading credits...</div>
+
+<div class="tabs" id="searchTabs">
+<button class="tab active" data-type="tg-id">TG ID</button>
+<button class="tab" data-type="tg-user">USERNAME</button>
+<button class="tab" data-type="phone">PHONE</button>
+<button class="tab" data-type="vehicle">VEHICLE</button>
+<button class="tab" data-type="ifsc">IFSC</button>
+<button class="tab" data-type="upi">UPI</button>
+<button class="tab" data-type="pincode">PINCODE</button>
+<button class="tab" data-type="pakinfo">PAK INFO</button>
+<button class="tab" data-type="veh2info">VEH INFO</button>
+<button class="tab" data-type="veh2num">VEH NUM</button>
+<button class="tab" data-type="premium" style="grid-column: span 2; color: #ffbb44; border-color: #ffbb44;">⭐ PREMIUM</button>
+</div>
+
+<div class="input-wrap">
+<i class="fa-solid fa-terminal" style="color:var(--green)"></i>
+<input id="searchInput" type="text" placeholder="Enter Telegram ID..." autocomplete="off">
+</div>
+
+<button class="search-btn" id="searchBtn"><i class="fa-solid fa-magnifying-glass"></i> SEARCH NOW</button>
+
+<div class="results" id="results">
+<h3 style="color:var(--green);margin-bottom:10px;font-family:Orbitron">REPORT</h3>
+<div id="resultContent"></div>
+</div>
+</div>
+
+<script>
+const token = localStorage.getItem('rj_token');
+const API_BASE = 'https://broken-union-3b29.dipakrajput55447.workers.dev';
+
+if (!token) {
+    window.location.href = 'login.html';
+}
+
+function loadCredits() {
+    fetch(API_BASE + '/api/verify?deviceId=' + localStorage.getItem('rj_device'), {
+        headers: { 'Authorization': 'Bearer ' + token }
+    }).then(r => r.json()).then(res => {
+        if (res.ok) {
+            document.getElementById('creditsBox').innerHTML = `Normal: <b>${res.normal_credits}</b> &nbsp;|&nbsp; Premium: <b>${res.premium_credits}</b>`;
+        } else {
+            localStorage.clear(); window.location.href = 'login.html';
+        }
+    }).catch(() => {
+        document.getElementById('creditsBox').innerText = "Server offline";
+    });
+}
+loadCredits();
+
+let searchType = 'tg-id';
+const searchInput = document.getElementById('searchInput');
+
+document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    searchType = tab.dataset.type;
+    document.getElementById('results').classList.remove('show');
+    
+    const placeholders = {
+        'tg-id': 'Enter Telegram ID...', 'tg-user': 'Enter Username...', 'phone': 'Enter Phone Number...',
+        'vehicle': 'Enter Vehicle Number (e.g. LEA1234)...', 'ifsc': 'Enter IFSC Code...', 'upi': 'Enter UPI ID...',
+        'pincode': 'Enter Pincode...', 'pakinfo': 'Enter Pak Phone...', 'veh2info': 'Enter Vehicle Number...',
+        'veh2num': 'Enter Vehicle Number...', 'premium': 'Enter anything (Email, Name, Phone)...'
+    };
+    searchInput.placeholder = placeholders[searchType] || 'Enter query...';
+    searchInput.value = '';
+}));
+
+document.getElementById('searchBtn').addEventListener('click', async () => {
+    let query = searchInput.value.trim();
+    if (!query) return;
+
+    const btn = document.getElementById('searchBtn');
+    btn.disabled = true;
+    btn.innerHTML = 'PROCESSING...';
+    document.getElementById('results').classList.remove('show');
+
+    try {
+        let endpoint = (searchType === 'premium') ? '/api/search/premium' : '/api/search/normal';
+        let body = (searchType === 'premium') ? { query } : { type: searchType, query };
+
+        const response = await fetch(API_BASE + endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(body)
+        });
+        
+        const res = await response.json();
+        if (!res.ok) throw new Error(res.error || 'Search failed');
+
+        loadCredits();
+
+        renderResults(res.data);
+        document.getElementById('results').classList.add('show');
+
+    } catch (err) {
+        document.getElementById('resultContent').innerHTML = `<p class="error-text">${err.message}</p>`;
+        document.getElementById('results').classList.add('show');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'SEARCH NOW';
+    }
+});
+
+function renderResults(data) {
+    let html = '';
+    
+    if (typeof data === 'object' && data !== null) {
+        for (const [key, value] of Object.entries(data)) {
+            html += `<div class="data-group">`;
+            html += `<h4>${key.toUpperCase().replace(/_/g, ' ')}</h4>`;
+            
+            if (typeof value === 'object' && value !== null) {
+                for (const [subKey, subVal] of Object.entries(value)) {
+                    html += `
+                    <div class="data-row">
+                        <span class="data-lbl">${subKey.replace(/_/g, ' ')}</span>
+                        <span class="data-val">${subVal !== null ? subVal : 'N/A'}</span>
+                    </div>`;
+                }
+            } else {
+                html += `
+                <div class="data-row">
+                    <span class="data-lbl">Value</span>
+                    <span class="data-val">${value !== null ? value : 'N/A'}</span>
+                </div>`;
+            }
+            html += `</div>`;
+        }
+    } else {
+        html = `<div class="data-group"><h4>RESULT</h4><p style="color:#fff;font-size:13px;">${data}</p></div>`;
+    }
+    
+    document.getElementById('resultContent').innerHTML = html;
+}
+</script>
+</body>
+</html>
